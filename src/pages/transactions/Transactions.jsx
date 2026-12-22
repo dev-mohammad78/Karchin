@@ -4,7 +4,7 @@
  */
 
 function Transactions() {
-  return <h1>تراکنش‌ها</h1>;
+  return <h1>مدیریت هزینه‌ها</h1>;
 }
 
 export default Transactions;
