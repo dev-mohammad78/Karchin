@@ -1,1 +1,149 @@
 @import "tailwindcss";
+
+/* ========================================
+   Karchin Design System
+======================================== */
+
+/* Vazirmatn Font */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("./assets/fonts/Vazirmatn-Thin.ttf") format("truetype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("./assets/fonts/Vazirmatn-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("./assets/fonts/Vazirmatn-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("./assets/fonts/Vazirmatn-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("./assets/fonts/Vazirmatn-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Light Theme */
+:root {
+  color-scheme: light;
+
+  /* Brand Colors */
+  --primary: #8b5cf6;
+  --accent: #c9f49b;
+
+  /* Background Colors */
+  --background: #f8f8fa;
+  --surface: #ffffff;
+  --surface-secondary: #f1f1f5;
+
+  /* Text Colors */
+  --foreground: #222222;
+  --muted: #777783;
+
+  /* Borders */
+  --border: #e7e7ec;
+
+  /* Status Colors */
+  --success: #16a34a;
+  --danger: #ef4444;
+  --warning: #e9bc70;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand Colors */
+  --primary: #8b5cf6;
+  --accent: #c9f49b;
+
+  /* Background Colors */
+  --background: #171717;
+  --surface: #222222;
+  --surface-secondary: #2c2c2c;
+
+  /* Text Colors */
+  --foreground: #ffffff;
+  --muted: #a3a3a3;
+
+  /* Borders */
+  --border: #383838;
+
+  /* Status Colors */
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #e9bc70;
+}
+
+/* Tailwind CSS Theme Mapping */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+
+  --color-border: var(--border);
+
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+}
+
+/* Global Styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+
+  font-family: "Vazirmatn", sans-serif;
+  direction: rtl;
+
+  background-color: var(--background);
+  color: var(--foreground);
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
