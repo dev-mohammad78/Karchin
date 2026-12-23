@@ -17,7 +17,7 @@ function Sidebar({ isOpen, onClose }) {
   const navigationItems = [
     { title: "داشبورد", path: "/", icon: FiGrid },
     { title: "وظایف", path: "/tasks", icon: FiCheckSquare },
-    { title: "تراکنش‌ها", path: "/transactions", icon: FiCreditCard },
+    { title: "مدیریت هزینه‌ها", path: "/transactions", icon: FiCreditCard },
     { title: "تنظیمات", path: "/settings", icon: FiSettings },
   ];
 
