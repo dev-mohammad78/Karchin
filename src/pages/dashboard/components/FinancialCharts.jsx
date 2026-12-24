@@ -10,8 +10,17 @@ import {
 } from "chart.js";
 
 import { Bar, Line } from "react-chartjs-2";
-import formatCurrency from "../../../utils/formatPersianCurrency";
 
+import formatCurrency from "../../../utils/formatPersianCurrency";
+import getThemeColor from "../../../utils/getThemeColor";
+
+import {
+  DEFAULT_MONTHS,
+  DEFAULT_INCOME_DATA,
+  DEFAULT_EXPENSE_DATA,
+} from "../../../utils/defaultChartData";
+
+// Register the Chart.js components used by this file
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -22,24 +31,16 @@ ChartJS.register(
   Legend,
 );
 
-function FinancialCharts() {
-  // Temporary financial chart data
-  const months = ["مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
-
-  const incomeData = [
-    18000000, 22000000, 25000000, 20000000, 28000000, 32000000,
-  ];
-
-  const expenseData = [
-    9000000, 12000000, 14000000, 11000000, 15000000, 17000000,
-  ];
-
-  // Get the actual CSS variable value from the active theme
-  const getThemeColor = (variable) =>
-    getComputedStyle(document.documentElement)
-      .getPropertyValue(variable)
-      .trim();
-
+/**
+ * FinancialCharts component.
+ * Displays monthly income and expense comparisons.
+ * Accepts chart data through props, with temporary defaults.
+ */
+function FinancialCharts({
+  months = DEFAULT_MONTHS,
+  incomeData = DEFAULT_INCOME_DATA,
+  expenseData = DEFAULT_EXPENSE_DATA,
+}) {
   // Shared chart options
   const commonChartOptions = {
     responsive: true,
@@ -66,7 +67,7 @@ function FinancialCharts() {
         bodyFont: { family: "Vazirmatn" },
         callbacks: {
           label: (context) =>
-            `${context.dataset.label}: ${formatCurrency(context.parsed.y)}`,
+            `${context.dataset.label}: ${formatCurrency(context.parsed.y)} تومان`,
         },
       },
     },

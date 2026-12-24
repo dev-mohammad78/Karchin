@@ -17,7 +17,6 @@ function SummaryCards({
   expenses = 9200000,
   activeTasks = 12,
 }) {
-
   // Summary card configuration
   const summaryCards = [
     {
@@ -43,7 +42,7 @@ function SummaryCards({
     },
     {
       title: "وظایف فعال",
-      value: new Intl.NumberFormat("fa-IR").format(activeTasks),
+      value: formatCurrency(activeTasks),
       unit: "وظیفه",
       icon: FiCheckSquare,
       iconStyle: "bg-warning/10 text-warning",
