@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,13 +14,14 @@ const transactionSchema = z.object({
 
 /**
  * TransactionForm component.
- * Provides a validated form for creating income and expense records.
+ * Provides a validated form for creating and editing transactions.
  */
-function TransactionForm({ onClose, onSubmit }) {
+function TransactionForm({ onClose, onSubmit, initialData }) {
   // Initialize form handling and Zod validation
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(transactionSchema),
@@ -31,10 +33,31 @@ function TransactionForm({ onClose, onSubmit }) {
     },
   });
 
+  // Populate the form when editing an existing transaction
+  useEffect(() => {
+    if (initialData) {
+      reset({
+        title: initialData.title,
+        amount: initialData.amount,
+        type: initialData.type,
+        category: initialData.category,
+      });
+    } else {
+      reset({
+        title: "",
+        amount: "",
+        type: "expense",
+        category: "",
+      });
+    }
+  }, [initialData, reset]);
+
   // Submit validated transaction data to the parent component
   function submitTransaction(data) {
     onSubmit(data);
   }
+
+  const isEditing = Boolean(initialData);
 
   return (
     <div
@@ -48,7 +71,7 @@ function TransactionForm({ onClose, onSubmit }) {
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-foreground">
-              ثبت تراکنش جدید
+              {isEditing ? "ویرایش تراکنش" : "ثبت تراکنش جدید"}
             </h2>
             <p className="mt-1 text-xs text-muted">
               اطلاعات درآمد یا هزینه خود را وارد کنید.
@@ -178,7 +201,7 @@ function TransactionForm({ onClose, onSubmit }) {
               type="submit"
               className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-primary/90"
             >
-              ثبت تراکنش
+              {isEditing ? "ذخیره تغییرات" : "ثبت تراکنش"}
             </button>
           </div>
         </form>

@@ -3,6 +3,7 @@ import {
   FiArrowUpRight,
   FiMoreHorizontal,
   FiTrash2,
+  FiEdit2,
 } from "react-icons/fi";
 import formatPersianDate from "../../../utils/formatPersianDate";
 
@@ -10,7 +11,7 @@ import formatPersianDate from "../../../utils/formatPersianDate";
  * TransactionList component.
  * Displays transaction records received from the parent page.
  */
-function TransactionList({ transactions, onDelete }) {
+function TransactionList({ transactions, onDelete, onEdit }) {
   // Format amounts using Persian number formatting
   const formatCurrency = (amount) =>
     new Intl.NumberFormat("fa-IR").format(amount);
@@ -92,6 +93,17 @@ function TransactionList({ transactions, onDelete }) {
                     title="حذف تراکنش"
                   >
                     <FiTrash2 size={17} />
+                  </button>
+                  
+                  {/* Edit Transaction */}
+                  <button
+                    type="button"
+                    onClick={() => onEdit(transaction)}
+                    className="rounded-lg p-2 text-muted transition-colors hover:bg-primary/10 hover:text-primary"
+                    aria-label="ویرایش تراکنش"
+                    title="ویرایش تراکنش"
+                  >
+                    <FiEdit2 size={17} />
                   </button>
                 </div>
               </div>

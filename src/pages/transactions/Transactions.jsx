@@ -12,6 +12,8 @@ import TransactionForm from "./components/TransactionForm";
 function Transactions() {
   // Controls the visibility of the transaction form
   const [isFormOpen, setIsFormOpen] = useState(false);
+  // Stores the transaction currently being edited
+  const [editingTransaction, setEditingTransaction] = useState(null);
 
   // Stores transaction records temporarily
   const [transactions, setTransactions] = useState([]);
@@ -23,6 +25,12 @@ function Transactions() {
     category: "all",
     date: "all",
   });
+
+  // Opens the form with the selected transaction for editing.
+  function handleEditTransaction(transaction) {
+    setEditingTransaction(transaction);
+    setIsFormOpen(true);
+  }
 
   // Adds a new transaction to the list
   function addTransaction(transactionData) {
@@ -41,6 +49,20 @@ function Transactions() {
     setTransactions((previous) =>
       previous.filter((transaction) => transaction.id !== transactionId),
     );
+  }
+
+  // Updates an existing transaction using its unique ID.
+  function updateTransaction(updatedData) {
+    setTransactions((previous) =>
+      previous.map((transaction) =>
+        transaction.id === editingTransaction.id
+          ? { ...transaction, ...updatedData }
+          : transaction,
+      ),
+    );
+
+    setEditingTransaction(null);
+    setIsFormOpen(false);
   }
 
   // Updates one filter without changing the others
@@ -144,13 +166,18 @@ function Transactions() {
       <TransactionList
         transactions={filteredTransactions}
         onDelete={deleteTransaction}
+        onEdit={handleEditTransaction}
       />
 
       {/* Transaction Form Modal */}
       {isFormOpen && (
         <TransactionForm
-          onClose={() => setIsFormOpen(false)}
-          onSubmit={addTransaction}
+          onClose={() => {
+            setIsFormOpen(false);
+            setEditingTransaction(null);
+          }}
+          onSubmit={editingTransaction ? updateTransaction : addTransaction}
+          initialData={editingTransaction}
         />
       )}
     </div>
