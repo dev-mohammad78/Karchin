@@ -10,6 +10,7 @@ import {
 } from "chart.js";
 
 import { Bar, Line } from "react-chartjs-2";
+import formatCurrency from "../../../utils/formatPersianCurrency";
 
 ChartJS.register(
   CategoryScale,
@@ -32,10 +33,6 @@ function FinancialCharts() {
   const expenseData = [
     9000000, 12000000, 14000000, 11000000, 15000000, 17000000,
   ];
-
-  // Format chart values using Persian number formatting
-  const formatCurrency = (value) =>
-    new Intl.NumberFormat("fa-IR").format(value) + " تومان";
 
   // Get the actual CSS variable value from the active theme
   const getThemeColor = (variable) =>

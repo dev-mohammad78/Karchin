@@ -1,4 +1,5 @@
 import { FiDollarSign, FiArrowDownLeft, FiArrowUpRight } from "react-icons/fi";
+import formatCurrency from "../../../utils/formatPersianCurrency";
 
 /**
  * TransactionSummary component.
@@ -17,10 +18,6 @@ function TransactionSummary({ transactions }) {
 
   // Calculate the remaining balance
   const balance = totalIncome - totalExpenses;
-
-  // Format amounts using Persian number formatting
-  const formatCurrency = (amount) =>
-    new Intl.NumberFormat("fa-IR").format(amount);
 
   // Summary card configuration
   const summaryCards = [

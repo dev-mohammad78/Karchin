@@ -5,33 +5,45 @@ import {
   FiDollarSign,
 } from "react-icons/fi";
 
-function SummaryCards() {
-  // Temporary dashboard summary data
+import formatCurrency from "../../../utils/formatPersianCurrency";
+
+/**
+ * SummaryCards component.
+ * Displays financial summaries and active task counts received from Dashboard.
+ */
+function SummaryCards({
+  balance = 25800000,
+  income = 35000000,
+  expenses = 9200000,
+  activeTasks = 12,
+}) {
+
+  // Summary card configuration
   const summaryCards = [
     {
       title: "موجودی کل",
-      value: "۲۵,۸۰۰,۰۰۰",
+      value: formatCurrency(balance),
       unit: "تومان",
       icon: FiDollarSign,
       iconStyle: "bg-primary/10 text-primary",
     },
     {
       title: "درآمد کل",
-      value: "۳۵,۰۰۰,۰۰۰",
+      value: formatCurrency(income),
       unit: "تومان",
       icon: FiArrowDownLeft,
       iconStyle: "bg-success/10 text-success",
     },
     {
       title: "هزینه کل",
-      value: "۹,۲۰۰,۰۰۰",
+      value: formatCurrency(expenses),
       unit: "تومان",
       icon: FiArrowUpRight,
       iconStyle: "bg-danger/10 text-danger",
     },
     {
       title: "وظایف فعال",
-      value: "۱۲",
+      value: new Intl.NumberFormat("fa-IR").format(activeTasks),
       unit: "وظیفه",
       icon: FiCheckSquare,
       iconStyle: "bg-warning/10 text-warning",
@@ -50,6 +62,7 @@ function SummaryCards() {
           >
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm text-muted">{card.title}</p>
+
               <div
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${card.iconStyle}`}
               >
@@ -61,6 +74,7 @@ function SummaryCards() {
               <span className="text-2xl font-bold text-foreground">
                 {card.value}
               </span>
+
               <span className="text-xs text-muted">{card.unit}</span>
             </div>
           </div>
