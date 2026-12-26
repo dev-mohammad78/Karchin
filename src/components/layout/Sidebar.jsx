@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+
 import {
   FiGrid,
   FiCheckSquare,
@@ -82,10 +83,13 @@ function Sidebar({ isOpen, onClose }) {
           })}
         </nav>
 
-        {/* Sidebar footer */}
-        <div className="mt-auto rounded-xl bg-surface-secondary p-4">
-          <p className="text-sm font-semibold text-foreground">خوش آمدید!</p>
-          <p className="mt-1 text-xs text-muted">فضای شخصی شما</p>
+        {/* Sidebar footer stays at the bottom */}
+        <div className="mt-auto">
+          {/* Welcome message */}
+          <div className="rounded-xl bg-surface-secondary p-4">
+            <p className="text-sm font-semibold text-foreground">خوش آمدید!</p>
+            <p className="mt-1 text-xs text-muted">فضای شخصی شما</p>
+          </div>
         </div>
       </aside>
     </>
