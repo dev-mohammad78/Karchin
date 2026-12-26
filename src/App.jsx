@@ -5,10 +5,10 @@ import MainLayout from "./components/layout/MainLayout";
 import ThemeProvider from "./components/layout/ThemeProvider";
 
 // Pages
-import Dashboard from "./pages/Dashboard/Dashboard";
-import Tasks from "./pages/Tasks/Tasks";
-import Transactions from "./pages/Transactions/Transactions";
-import Settings from "./pages/Settings/Settings";
+import Dashboard from "./pages/dashboard/Dashboard";
+import Tasks from "./pages/tasks/Tasks";
+import Transactions from "./pages/transactions/Transactions";
+import Settings from "./pages/settings/Settings";
 
 /**
  * Main application component.
