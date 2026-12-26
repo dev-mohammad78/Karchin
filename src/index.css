@@ -69,6 +69,11 @@
   --success: #16a34a;
   --danger: #ef4444;
   --warning: #e9bc70;
+
+  /* Task Priority Colors */
+  --priority-low: #16a34a;
+  --priority-medium: #d97706;
+  --priority-high: #ef4444;
 }
 
 /* Dark Theme */
@@ -95,6 +100,11 @@
   --success: #4ade80;
   --danger: #f87171;
   --warning: #e9bc70;
+
+  /* Task Priority Colors */
+  --priority-low: #4ade80;
+  --priority-medium: #fbbf24;
+  --priority-high: #f87171;
 }
 
 /* Tailwind CSS Theme Mapping */
@@ -114,6 +124,11 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
+
+  /* Task Priority Colors */
+  --color-priority-low: var(--priority-low);
+  --color-priority-medium: var(--priority-medium);
+  --color-priority-high: var(--priority-high);
 }
 
 /* Global Styles */

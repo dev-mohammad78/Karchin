@@ -3,21 +3,24 @@ import { FiPlus } from "react-icons/fi";
 
 /**
  * AddTaskForm component.
- * Handles creating a new task.
+ * Handles creating a task with a selected priority.
  */
 function AddTaskForm({ onAdd }) {
   const [title, setTitle] = useState("");
+  const [priority, setPriority] = useState("medium");
 
   // Submit a new task
-  const handleSubmit = (event) => {
+  function handleSubmit(event) {
     event.preventDefault();
 
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
 
-    onAdd(trimmedTitle);
+    onAdd({ title: trimmedTitle, priority });
+
     setTitle("");
-  };
+    setPriority("medium");
+  }
 
   return (
     <form
@@ -31,6 +34,16 @@ function AddTaskForm({ onAdd }) {
         placeholder="عنوان وظیفه جدید..."
         className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-primary"
       />
+
+      <select
+        value={priority}
+        onChange={(event) => setPriority(event.target.value)}
+        className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-primary"
+      >
+        <option value="low">اولویت کم</option>
+        <option value="medium">اولویت متوسط</option>
+        <option value="high">اولویت زیاد</option>
+      </select>
 
       <button
         type="submit"

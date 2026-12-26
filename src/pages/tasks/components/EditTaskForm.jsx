@@ -3,20 +3,24 @@ import { FiSave, FiX } from "react-icons/fi";
 
 /**
  * EditTaskForm component.
- * Handles editing an existing task's title.
+ * Handles editing a task's title and priority.
  */
 function EditTaskForm({ task, onSave, onCancel }) {
   const [title, setTitle] = useState(task.title);
+  const [priority, setPriority] = useState(task.priority || "medium");
 
-  // Submit the updated task title
-  function handleSubmit(event) {
+  // Save the updated task
+  const handleSubmit = (event) => {
     event.preventDefault();
 
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
 
-    onSave(task.id, { title: trimmedTitle });
-  }
+    onSave(task.id, {
+      title: trimmedTitle,
+      priority,
+    });
+  };
 
   return (
     <form
@@ -31,6 +35,16 @@ function EditTaskForm({ task, onSave, onCancel }) {
         autoFocus
         className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-primary"
       />
+
+      <select
+        value={priority}
+        onChange={(event) => setPriority(event.target.value)}
+        className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-primary"
+      >
+        <option value="low">اولویت کم</option>
+        <option value="medium">اولویت متوسط</option>
+        <option value="high">اولویت زیاد</option>
+      </select>
 
       <button
         type="submit"

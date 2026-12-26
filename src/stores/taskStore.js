@@ -18,6 +18,7 @@ const useTaskStore = create(
             ...state.tasks,
             {
               ...taskData,
+              priority: taskData.priority || "medium",
               id: Date.now(),
               completed: false,
               createdAt: new Date().toISOString(),

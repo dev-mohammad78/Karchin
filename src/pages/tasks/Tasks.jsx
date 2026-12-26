@@ -77,7 +77,7 @@ function Tasks() {
           onCancel={() => setEditingTask(null)}
         />
       ) : (
-        <AddTaskForm onAdd={(title) => addTask({ title })} />
+        <AddTaskForm onAdd={addTask} />
       )}
 
       {/* search form for task */}
