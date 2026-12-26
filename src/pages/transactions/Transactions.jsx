@@ -1,24 +1,39 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { FiPlus, FiX } from "react-icons/fi";
 
 import TransactionSummary from "./components/TransactionSummary";
 import TransactionFilters from "./components/TransactionFilters";
 import TransactionList from "./components/TransactionList";
 import TransactionForm from "./components/TransactionForm";
 
+import useTransactionStore from "../../stores/transactionStore";
+
 /**
  * Transactions page.
- * Manages transaction records, filtering, summaries, and form visibility.
+ * Manages transaction filtering, adding, editing, and deleting.
+ * Shared transaction data is managed by the Zustand store.
  */
 function Transactions() {
-  // Controls the visibility of the transaction form
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  // Read shared transaction data and actions from Zustand
+  const transactions = useTransactionStore((state) => state.transactions);
+
+  const addTransaction = useTransactionStore((state) => state.addTransaction);
+
+  const deleteTransaction = useTransactionStore(
+    (state) => state.deleteTransaction,
+  );
+
+  const updateTransaction = useTransactionStore(
+    (state) => state.updateTransaction,
+  );
+
+  // Controls transaction form visibility
+  const [showForm, setShowForm] = useState(false);
+
   // Stores the transaction currently being edited
   const [editingTransaction, setEditingTransaction] = useState(null);
 
-  // Stores transaction records temporarily
-  const [transactions, setTransactions] = useState([]);
-
-  // Stores the selected transaction filters
+  // Stores the current filter values
   const [filters, setFilters] = useState({
     search: "",
     type: "all",
@@ -26,159 +41,182 @@ function Transactions() {
     date: "all",
   });
 
-  // Opens the form with the selected transaction for editing.
-  function handleEditTransaction(transaction) {
-    setEditingTransaction(transaction);
-    setIsFormOpen(true);
-  }
-
-  // Adds a new transaction to the list
-  function addTransaction(transactionData) {
-    const newTransaction = {
-      id: Date.now(),
-      ...transactionData,
-      date: new Date().toISOString(),
-    };
-
-    setTransactions((previous) => [newTransaction, ...previous]);
-    setIsFormOpen(false);
-  }
-
-  // Deletes a transaction using its unique ID.
-  function deleteTransaction(transactionId) {
-    setTransactions((previous) =>
-      previous.filter((transaction) => transaction.id !== transactionId),
-    );
-  }
-
-  // Updates an existing transaction using its unique ID.
-  function updateTransaction(updatedData) {
-    setTransactions((previous) =>
-      previous.map((transaction) =>
-        transaction.id === editingTransaction.id
-          ? { ...transaction, ...updatedData }
-          : transaction,
-      ),
-    );
-
-    setEditingTransaction(null);
-    setIsFormOpen(false);
-  }
-
-  // Updates one filter without changing the others
-  function updateFilter(name, value) {
-    setFilters((previous) => ({
-      ...previous,
+  // Updates a single filter without affecting the others
+  function handleFilterChange(name, value) {
+    setFilters((previousFilters) => ({
+      ...previousFilters,
       [name]: value,
     }));
   }
 
-  // Checks whether a transaction belongs to the selected date range
-  function matchesDateFilter(transactionDate, selectedRange) {
-    if (selectedRange === "all") return true;
+  // Checks whether a transaction matches the selected date filter
+  function matchesDateFilter(transactionDate, filter) {
+    if (filter === "all") return true;
 
-    const date = new Date(transactionDate);
+    const transactionDateValue = new Date(transactionDate);
     const now = new Date();
 
-    // Get the start of today
-    const today = new Date(now);
-    today.setHours(0, 0, 0, 0);
+    if (Number.isNaN(transactionDateValue.getTime())) return false;
 
-    if (selectedRange === "today") {
-      return date >= today;
+    const startOfToday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+    );
+
+    const startOfTransactionDay = new Date(
+      transactionDateValue.getFullYear(),
+      transactionDateValue.getMonth(),
+      transactionDateValue.getDate(),
+    );
+
+    if (filter === "today") {
+      return startOfTransactionDay.getTime() === startOfToday.getTime();
     }
 
-    // Get the start of the current week (Monday)
-    if (selectedRange === "week") {
-      const startOfWeek = new Date(today);
-      const day = startOfWeek.getDay();
-      const daysSinceMonday = (day + 6) % 7;
+    if (filter === "week") {
+      const startOfWeek = new Date(startOfToday);
+      const dayOfWeek = (startOfToday.getDay() + 6) % 7;
 
-      startOfWeek.setDate(startOfWeek.getDate() - daysSinceMonday);
+      startOfWeek.setDate(startOfWeek.getDate() - dayOfWeek);
 
-      return date >= startOfWeek;
+      return transactionDateValue >= startOfWeek && transactionDateValue <= now;
     }
 
-    // Get the start of the current month
-    if (selectedRange === "month") {
-      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-      return date >= startOfMonth;
+    if (filter === "month") {
+      return (
+        transactionDateValue.getMonth() === now.getMonth() &&
+        transactionDateValue.getFullYear() === now.getFullYear()
+      );
     }
 
-    // Get the start of the current year
-    if (selectedRange === "year") {
-      const startOfYear = new Date(now.getFullYear(), 0, 1);
-
-      return date >= startOfYear;
+    if (filter === "year") {
+      return transactionDateValue.getFullYear() === now.getFullYear();
     }
 
     return true;
   }
 
-  // Apply all selected filters to the transaction list
-  const filteredTransactions = transactions.filter((transaction) => {
-    const matchesSearch =
-      transaction.title
-        .toLowerCase()
-        .includes(filters.search.trim().toLowerCase()) ||
-      transaction.category
+  // Returns transactions matching all selected filters
+  const filteredTransactions = useMemo(() => {
+    return transactions.filter((transaction) => {
+      const matchesSearch = transaction.title
         .toLowerCase()
         .includes(filters.search.trim().toLowerCase());
 
-    const matchesType =
-      filters.type === "all" || transaction.type === filters.type;
+      const matchesType =
+        filters.type === "all" || transaction.type === filters.type;
 
-    const matchesCategory =
-      filters.category === "all" || transaction.category === filters.category;
+      const matchesCategory =
+        filters.category === "all" || transaction.category === filters.category;
 
-    const matchesDate = matchesDateFilter(transaction.date, filters.date);
+      const matchesDate = matchesDateFilter(transaction.date, filters.date);
 
-    return matchesSearch && matchesType && matchesCategory && matchesDate;
-  });
+      return matchesSearch && matchesType && matchesCategory && matchesDate;
+    });
+  }, [transactions, filters]);
+
+  // Opens the form for creating a transaction
+  function handleAddTransaction() {
+    setEditingTransaction(null);
+    setShowForm(true);
+  }
+
+  // Opens the form with the selected transaction's data
+  function handleEditTransaction(transaction) {
+    setEditingTransaction(transaction);
+    setShowForm(true);
+  }
+
+  // Adds a new transaction to the shared store
+  function handleSubmitTransaction(transactionData) {
+    if (editingTransaction) {
+      updateTransaction(editingTransaction.id, transactionData);
+    } else {
+      addTransaction(transactionData);
+    }
+
+    setShowForm(false);
+    setEditingTransaction(null);
+  }
+
+  // Closes the form and clears the editing selection
+  function handleCloseForm() {
+    setShowForm(false);
+    setEditingTransaction(null);
+  }
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
+    <div className="space-y-8">
+      {/* Page heading and add transaction button */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">تراکنش‌ها</h1>
-          <p className="mt-1 text-sm text-muted">
+          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
+            تراکنش‌ها
+          </h1>
+
+          <p className="mt-2 text-sm text-muted">
             مدیریت درآمدها و هزینه‌های شخصی
           </p>
         </div>
 
         <button
-          onClick={() => setIsFormOpen(true)}
-          className="rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-primary/90"
+          type="button"
+          onClick={handleAddTransaction}
+          className="flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
         >
-          افزودن تراکنش
+          <FiPlus size={18} />
+          ثبت تراکنش جدید
         </button>
       </div>
 
-      {/* Financial Summary */}
+      {/* Financial summary based on all transactions */}
       <TransactionSummary transactions={transactions} />
 
-      {/* Transaction Filters */}
-      <TransactionFilters filters={filters} onFilterChange={updateFilter} />
+      {/* Transaction search and filters */}
+      <TransactionFilters
+        filters={filters}
+        onFilterChange={handleFilterChange}
+      />
 
-      {/* Filtered Transaction Records */}
+      {/* Filtered transaction list */}
       <TransactionList
         transactions={filteredTransactions}
         onDelete={deleteTransaction}
         onEdit={handleEditTransaction}
       />
 
-      {/* Transaction Form Modal */}
-      {isFormOpen && (
-        <TransactionForm
-          onClose={() => {
-            setIsFormOpen(false);
-            setEditingTransaction(null);
+      {/* Add and edit transaction form */}
+      {showForm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              handleCloseForm();
+            }
           }}
-          onSubmit={editingTransaction ? updateTransaction : addTransaction}
-          initialData={editingTransaction}
-        />
+        >
+          <div className="relative my-auto w-full max-w-xl rounded-2xl border border-border bg-surface p-5 shadow-xl sm:p-6">
+            <button
+              type="button"
+              onClick={handleCloseForm}
+              className="absolute left-4 top-4 rounded-lg p-2 text-muted transition-colors hover:bg-surface-secondary"
+              aria-label="بستن فرم"
+            >
+              <FiX size={20} />
+            </button>
+
+            <h2 className="mb-6 text-lg font-bold text-foreground">
+              {editingTransaction ? "ویرایش تراکنش" : "ثبت تراکنش جدید"}
+            </h2>
+
+            <TransactionForm
+              initialData={editingTransaction}
+              onSubmit={handleSubmitTransaction}
+              onClose={handleCloseForm}
+            />
+          </div>
+        </div>
       )}
     </div>
   );
