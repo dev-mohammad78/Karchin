@@ -1,16 +1,96 @@
-# React + Vite
+# Karchin | کارچین
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**یک اپلیکیشن شخصی برای مدیریت وظایف و امور مالی روزانه**
 
-Currently, two official plugins are available:
+Karchin یک اپلیکیشن تحت وب با رابط کاربری فارسی و راست‌چین (RTL) است که با هدف مدیریت وظایف روزانه و پیگیری درآمد و هزینه‌ها توسعه داده شده است.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ امکانات پروژه
 
-## React Compiler
+### 📊 داشبورد
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- نمایش موجودی کل، درآمد و هزینه‌ها
+- نمودار ماهانه درآمد و هزینه
+- نمایش آخرین تراکنش‌ها
+- نمایش وظایف روزانه
+- محاسبه اطلاعات مالی بر اساس تراکنش‌های ثبت‌شده
 
-## Expanding the Oxlint configuration
+### ✅ مدیریت وظایف
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- افزودن، ویرایش و حذف وظایف
+- تعیین اولویت وظایف (کم، متوسط و زیاد)
+- تغییر وضعیت انجام وظایف
+- جستجو و فیلتر وظایف
+- نمایش آمار وظایف
+- ذخیره اطلاعات در LocalStorage
+
+### 💳 مدیریت تراکنش‌ها
+
+- ثبت درآمد و هزینه
+- ویرایش و حذف تراکنش‌ها
+- دسته‌بندی تراکنش‌ها
+- جستجو و فیلتر تراکنش‌ها
+- نمایش خلاصه وضعیت مالی
+- نمایش تاریخ شمسی
+- ذخیره اطلاعات در LocalStorage
+
+### ⚙️ تنظیمات
+
+- انتخاب تم روشن و تاریک
+- ذخیره خودکار تم انتخاب‌شده
+- حفظ تنظیمات پس از بارگذاری مجدد مرورگر
+
+## 🛠️ تکنولوژی‌های استفاده‌شده
+
+- React 19
+- JavaScript
+- Vite
+- React Router DOM
+- Tailwind CSS 4
+- Zustand
+- Chart.js
+- React Hook Form
+- Zod
+- date-fns-jalali
+- React Icons
+- LocalStorage
+- Vazirmatn Font
+
+## 🎨 ویژگی‌های رابط کاربری
+
+- طراحی کاملاً راست‌چین (RTL)
+- زبان فارسی
+- پشتیبانی از تقویم شمسی
+- نمایش مبالغ به تومان
+- طراحی واکنش‌گرا (Responsive)
+- پشتیبانی از تم روشن و تاریک
+
+## 💾 مدیریت و ذخیره‌سازی اطلاعات
+
+برای مدیریت وضعیت برنامه از Zustand استفاده شده است.
+
+اطلاعات وظایف، تراکنش‌ها و تم انتخاب‌شده با استفاده از Middleware مربوط به `persist` در LocalStorage ذخیره می‌شوند؛ بنابراین با Refresh کردن صفحه، اطلاعات قبلی حفظ خواهند شد.
+
+## 📌 وضعیت توسعه پروژه
+
+**تکمیل‌شده:**
+
+- ساخت ساختار اولیه پروژه
+- طراحی Layout و Sidebar
+- پیاده‌سازی داشبورد
+- پیاده‌سازی مدیریت وظایف
+- پیاده‌سازی مدیریت تراکنش‌ها
+- اتصال Zustand به بخش‌های مختلف
+- ذخیره‌سازی اطلاعات در LocalStorage
+- پیاده‌سازی تم روشن و تاریک
+- انتقال تنظیمات تم به صفحه Settings
+
+**در حال توسعه:**
+
+- تکمیل تنظیمات منطقه‌ای
+- تنظیمات پیش‌فرض وظایف
+- مدیریت و خروجی گرفتن از اطلاعات
+
+---
+
+**Karchin**  
+ساخته‌شده با React ❤️
