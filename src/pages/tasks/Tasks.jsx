@@ -1,6 +1,10 @@
 import { useState } from "react";
-import { FiPlus, FiTrash2, FiCheckSquare, FiEdit2, FiX } from "react-icons/fi";
 
+import { FiSearch } from "react-icons/fi";
+
+import TaskItem from "./components/TaskItem";
+import TaskStats from "./components/TaskStats";
+import AddTaskForm from "./components/AddTaskForm";
 import EditTaskForm from "./components/EditTaskForm";
 import useTaskStore from "../../stores/taskStore";
 
@@ -9,8 +13,13 @@ import useTaskStore from "../../stores/taskStore";
  * Displays, adds, edits, completes, and deletes tasks.
  */
 function Tasks() {
-  const [newTaskTitle, setNewTaskTitle] = useState("");
   const [editingTask, setEditingTask] = useState(null);
+
+  // filter state to manage task filtering (all, active, completed)
+  const [filter, setFilter] = useState("all");
+
+  //search term state to manage task searching
+  const [searchTerm, setSearchTerm] = useState("");
 
   // Get task data and actions from Zustand
   const tasks = useTaskStore((state) => state.tasks);
@@ -19,44 +28,33 @@ function Tasks() {
   const deleteTask = useTaskStore((state) => state.deleteTask);
   const toggleTask = useTaskStore((state) => state.toggleTask);
 
-  // Add a new task or save an existing task
-  function handleSubmitTask(event) {
-    event.preventDefault();
-
-    const title = newTaskTitle.trim();
-    if (!title) return;
-
-    if (editingTaskId !== null) {
-      updateTask(editingTaskId, { title });
-    } else {
-      addTask({ title });
-    }
-
-    setNewTaskTitle("");
-    setEditingTaskId(null);
-  }
-
   // Load a task into the form for editing
   // Select a task for editing
-  function handleEditTask(task) {
+  const handleEditTask = (task) => {
     setEditingTask(task);
-  }
+  };
 
   // Save the edited task
-  function handleSaveTask(taskId, updatedData) {
+  const handleSaveTask = (taskId, updatedData) => {
     updateTask(taskId, updatedData);
     setEditingTask(null);
-  }
+  };
 
-  // Cancel the current editing operation
-  function handleCancelEdit() {
-    setNewTaskTitle("");
-    setEditingTaskId(null);
-  }
+  // Filter tasks by status and search term
+  const filteredTasks = tasks.filter((task) => {
+    const matchesSearch = task.title
+      .toLowerCase()
+      .includes(searchTerm.trim().toLowerCase());
 
-  // Calculate task statistics
-  const completedTasks = tasks.filter((task) => task.completed).length;
-  const activeTasks = tasks.length - completedTasks;
+    const matchesFilter =
+      filter === "active"
+        ? !task.completed
+        : filter === "completed"
+          ? task.completed
+          : true;
+
+    return matchesSearch && matchesFilter;
+  });
 
   return (
     <div className="space-y-6">
@@ -68,26 +66,8 @@ function Tasks() {
           وظایف روزانه خود را مدیریت کنید.
         </p>
       </div>
-
       {/* Task statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {[
-          { title: "همه وظایف", value: tasks.length },
-          { title: "انجام شده", value: completedTasks },
-          { title: "باقی‌مانده", value: activeTasks },
-        ].map((item) => (
-          <div
-            key={item.title}
-            className="rounded-2xl border border-border bg-surface p-5"
-          >
-            <p className="text-sm text-muted">{item.title}</p>
-            <p className="mt-3 text-2xl font-bold text-foreground">
-              {new Intl.NumberFormat("fa-IR").format(item.value)}
-            </p>
-          </div>
-        ))}
-      </div>
-
+      <TaskStats tasks={tasks} />
       {/* Add or edit task form */}
       {editingTask ? (
         <EditTaskForm
@@ -97,87 +77,60 @@ function Tasks() {
           onCancel={() => setEditingTask(null)}
         />
       ) : (
-        <form
-          onSubmit={handleSubmitTask}
-          className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 sm:flex-row"
-        >
-          <input
-            type="text"
-            value={newTaskTitle}
-            onChange={(event) => setNewTaskTitle(event.target.value)}
-            placeholder="عنوان وظیفه جدید..."
-            className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-primary"
-          />
-
-          <button
-            type="submit"
-            disabled={!newTaskTitle.trim()}
-            className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-          >
-            <FiPlus size={18} />
-            افزودن وظیفه
-          </button>
-        </form>
+        <AddTaskForm onAdd={(title) => addTask({ title })} />
       )}
 
+      {/* search form for task */}
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+        <FiSearch className="shrink-0 text-muted" size={18} />
+
+        <input
+          type="search"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+          placeholder="جستجوی وظایف..."
+          className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted"
+        />
+      </div>
+      {/* Filter tasks */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { label: "همه وظایف", value: "all" },
+          { label: "انجام‌نشده", value: "active" },
+          { label: "انجام‌شده", value: "completed" },
+        ].map((item) => (
+          <button
+            key={item.value}
+            type="button"
+            onClick={() => setFilter(item.value)}
+            className={`rounded-xl px-4 py-2 text-sm transition ${
+              filter === item.value
+                ? "bg-primary text-white"
+                : "border border-border bg-surface text-muted hover:text-foreground"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
       {/* Task list */}
       <section className="rounded-2xl border border-border bg-surface p-5">
         <h2 className="mb-5 text-lg font-bold text-foreground">فهرست وظایف</h2>
 
-        {tasks.length === 0 ? (
+        {filteredTasks.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted">
             هنوز وظیفه‌ای ثبت نکرده‌اید.
           </p>
         ) : (
           <div className="space-y-3">
-            {tasks.map((task) => (
-              <div
+            {filteredTasks.map((task) => (
+              <TaskItem
                 key={task.id}
-                className="flex items-center gap-3 rounded-xl border border-border bg-background p-4"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleTask(task.id)}
-                  aria-label={
-                    task.completed
-                      ? "علامت‌گذاری به‌عنوان انجام‌نشده"
-                      : "علامت‌گذاری به‌عنوان انجام‌شده"
-                  }
-                  className={`shrink-0 ${
-                    task.completed ? "text-primary" : "text-muted"
-                  }`}
-                >
-                  <FiCheckSquare size={20} />
-                </button>
-
-                <span
-                  className={`min-w-0 flex-1 break-words text-sm ${
-                    task.completed
-                      ? "text-muted line-through"
-                      : "text-foreground"
-                  }`}
-                >
-                  {task.title}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => handleEditTask(task)}
-                  aria-label="ویرایش وظیفه"
-                  className="shrink-0 rounded-lg p-2 text-muted hover:bg-primary/10 hover:text-primary"
-                >
-                  <FiEdit2 size={17} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => deleteTask(task.id)}
-                  aria-label="حذف وظیفه"
-                  className="shrink-0 rounded-lg p-2 text-danger hover:bg-danger/10"
-                >
-                  <FiTrash2 size={17} />
-                </button>
-              </div>
+                task={task}
+                onToggle={toggleTask}
+                onEdit={handleEditTask}
+                onDelete={deleteTask}
+              />
             ))}
           </div>
         )}
