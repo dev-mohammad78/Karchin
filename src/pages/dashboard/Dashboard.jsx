@@ -6,6 +6,7 @@ import FinancialCharts from "./components/FinancialCharts";
 import RecentTransactions from "./components/RecentTransactions";
 import TodayTasks from "./components/TodayTasks";
 
+import useTaskStore from "../../stores/taskStore";
 import useTransactionStore from "../../stores/transactionStore";
 import {
   getPersianMonthKey,
@@ -90,6 +91,14 @@ function Dashboard() {
     };
   }, [transactions]);
 
+  // Get shared task data and actions from Zustand
+  const tasks = useTaskStore((state) => state.tasks);
+  const toggleTask = useTaskStore((state) => state.toggleTask);
+  const addTask = useTaskStore((state) => state.addTask);
+
+  // Count unfinished tasks
+  const activeTasks = tasks.filter((task) => !task.completed).length;
+
   return (
     <div className="space-y-8">
       <div>
@@ -101,12 +110,12 @@ function Dashboard() {
           خلاصه‌ای از وضعیت مالی و فعالیت‌های شخصی شما
         </p>
       </div>
-
-      {/* Display financial totals from the transaction store */}
+      {/* Display financial totals and active task count */}
       <SummaryCards
         balance={financialSummary.balance}
         income={financialSummary.income}
         expenses={financialSummary.expenses}
+        activeTasks={activeTasks}
       />
 
       {/* Display real monthly income and expense data */}
@@ -119,7 +128,11 @@ function Dashboard() {
       {/* Display recent transactions and today's tasks */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <RecentTransactions transactions={recentTransactions} />
-        <TodayTasks />
+        <TodayTasks
+          tasks={tasks}
+          onToggleTask={toggleTask}
+          onAddTask={(title) => addTask({ title })}
+        />
       </section>
     </div>
   );
